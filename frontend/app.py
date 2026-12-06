@@ -124,6 +124,111 @@ CUSTOM_CSS = """
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
+# Premium visual layer (overrides / extends the base theme above)
+PREMIUM_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
+html, body, .stApp, button, input, textarea, select {
+    font-family: 'Poppins','Noto Sans Kannada','Noto Sans Devanagari',-apple-system,BlinkMacSystemFont,sans-serif !important;
+}
+.stApp { background: radial-gradient(1200px 500px at 85% -10%, #E3F1DA 0%, rgba(243,248,239,0) 60%), #F3F8EF; }
+header[data-testid="stHeader"] { background: transparent; }
+.block-container { padding-top: 1.4rem; max-width: 1180px; }
+
+/* Sidebar */
+section[data-testid="stSidebar"] { background: linear-gradient(180deg,#0B3318 0%,#14501F 55%,#1B6B2A 100%); }
+section[data-testid="stSidebar"] * { color: #EAF6E6 !important; }
+section[data-testid="stSidebar"] h1 { color:#fff !important; font-size:1.5rem; }
+section[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.18); }
+section[data-testid="stSidebar"] [data-baseweb="select"] > div { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); }
+section[data-testid="stSidebar"] [data-baseweb="select"] * { color:#fff !important; }
+section[data-testid="stSidebar"] [data-testid="stAlert"] { background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); }
+
+/* Titles */
+h1, h2, h3, h4 { letter-spacing: -.01em; }
+.stApp h1 { font-size: 2rem; }
+
+/* Top navigation pills */
+div[data-testid="stPills"] button, div[data-testid="stSegmentedControl"] button {
+    border-radius: 999px !important; border: 1px solid #CFE3C8 !important; background:#fff !important;
+    color:#1B5E20 !important; font-weight:600 !important; padding: 6px 14px !important;
+    box-shadow: 0 1px 3px rgba(27,94,32,.08);
+}
+div[data-testid="stPills"] button[aria-checked="true"], div[data-testid="stPills"] button[aria-pressed="true"],
+div[data-testid="stPills"] button[kind="pillsActive"] {
+    background: linear-gradient(135deg,#1B5E20,#43A047) !important; color:#fff !important; border-color: transparent !important;
+}
+div[data-testid="stPills"] button[kind="pillsActive"] * { color:#fff !important; }
+
+/* Buttons */
+.stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
+    border-radius: 14px; font-weight: 600; border: 1px solid #CFE3C8; padding: .55rem 1rem;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.stButton > button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(27,94,32,.16); border-color:#43A047; }
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] {
+    background: linear-gradient(135deg,#1B5E20,#43A047); color:#fff; border:none;
+}
+
+/* Hero */
+.hero-banner {
+    position: relative; overflow: hidden; border-radius: 26px; padding: 38px 40px; margin-bottom: 18px;
+    background: radial-gradient(600px 300px at 90% 0%, rgba(255,214,102,.35), rgba(255,214,102,0) 60%),
+                linear-gradient(135deg,#0B3318 0%,#1B5E20 55%,#2E8B3D 100%);
+    box-shadow: 0 24px 50px -22px rgba(11,51,24,.65);
+}
+.hero-banner:after { content:"🌾"; position:absolute; right:28px; bottom:-18px; font-size:150px; opacity:.13; }
+.hero-eyebrow { color:#BDE7B2; font-weight:600; letter-spacing:.14em; font-size:.78rem; text-transform:uppercase; }
+.hero-title { color:#FFFFFF !important; font-size:2.6rem; font-weight:800; line-height:1.15; margin:8px 0 10px; }
+.hero-subtitle { color:#E3F5DE; font-size:1.05rem; line-height:1.65; max-width:680px; }
+.hero-chips { margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
+.hero-chips span { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); color:#fff; padding:5px 14px; border-radius:999px; font-size:.85rem; font-weight:500; }
+
+/* Voice hero card */
+.voice-card {
+    background:#fff; border:1px solid #DCEAD5; border-radius:24px; padding:22px 26px 6px; margin-bottom:6px;
+    box-shadow: 0 18px 40px -24px rgba(27,94,32,.45);
+}
+.voice-card h3 { margin:0 0 4px; font-size:1.35rem; }
+.voice-card p { color:#52695A; margin:0 0 6px; }
+div[data-testid="stAudioInput"] { background:#F3F8EF; border:2px dashed #7CB878; border-radius:18px; padding:6px 8px; }
+div[data-testid="stAudioInput"] button { color:#1B5E20 !important; }
+
+/* Answer card */
+.answer-card { background:#fff; border:1px solid #DCEAD5; border-left:6px solid #43A047; border-radius:16px; padding:18px 22px; margin:10px 0; box-shadow:0 8px 22px -16px rgba(27,94,32,.5); }
+.heard-card  { background:#FFF9E5; border:1px solid #F2E2A4; border-radius:16px; padding:14px 18px; margin:10px 0; color:#4B3F10; }
+.small-label { font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#6D8A72; margin-bottom:4px; }
+
+/* Tiles & cards */
+.agri-card, .tile { background:#fff; border:1px solid #DCEAD5; border-radius:20px; padding:20px 22px; box-shadow:0 10px 26px -20px rgba(27,94,32,.55); }
+.tile { min-height: 118px; margin-bottom: 8px; }
+.tile .ic { font-size:1.9rem; }
+.tile h4 { margin:.35rem 0 .15rem; color:#1B5E20; font-size:1.05rem; }
+.tile p  { margin:0; color:#5C7364; font-size:.88rem; line-height:1.45; }
+.agri-card:hover, .tile:hover { transform: translateY(-3px); box-shadow:0 18px 34px -18px rgba(27,94,32,.55); }
+
+/* Stats strip */
+.stat-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:6px 0 16px; }
+.stat { background:#fff; border:1px solid #DCEAD5; border-radius:18px; padding:14px 16px; text-align:center; }
+.stat b { display:block; font-size:1.55rem; color:#1B5E20; font-weight:800; }
+.stat span { font-size:.78rem; color:#62796A; letter-spacing:.04em; }
+
+/* Helpline */
+.help-card { background:linear-gradient(135deg,#FFF1F0,#FFF8F6); border:1px solid #F6C9C4; border-radius:18px; padding:16px 20px; color:#7A1F17; }
+.help-card b { color:#B3261E; }
+
+/* Chat */
+div[data-testid="stChatMessage"] { background:#fff; border:1px solid #E1EDDB; border-radius:18px; padding:12px 16px; box-shadow:0 6px 18px -16px rgba(27,94,32,.5); }
+div[data-testid="stChatInput"] { border-radius:18px; }
+
+/* Disclaimer */
+.disclaimer-banner { border-radius:14px; border-left-width:5px; font-size:.82rem; }
+
+@media (max-width:800px){ .hero-title{font-size:1.8rem} .hero-banner{padding:26px 22px} .stat-strip{grid-template-columns:repeat(2,1fr)} }
+</style>
+"""
+st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
+
 
 # ---------------------------------------------------------
 # Helper Functions for Backend Connectivity
@@ -143,10 +248,37 @@ def check_backend_health():
 # ---------------------------------------------------------
 # Sidebar Navigation & Settings
 # ---------------------------------------------------------
+NAV_ITEMS = [
+    "🏠 Home Dashboard",
+    "🎙️ Voice Assistance",
+    "💬 Agricultural AI Assistant",
+    "🔬 Crop Disease Detection",
+    "🏛️ Government Schemes",
+    "🌱 Smart Crop Planning",
+    "🧑‍🌾 Expert & KVK Directory",
+    "📊 Analytics Dashboard",
+]
+NAV_SHORT = {
+    "🏠 Home Dashboard": "🏠 Home",
+    "🎙️ Voice Assistance": "🎙️ Voice",
+    "💬 Agricultural AI Assistant": "💬 Ask AI",
+    "🔬 Crop Disease Detection": "🔬 Disease",
+    "🏛️ Government Schemes": "🏛️ Schemes",
+    "🌱 Smart Crop Planning": "🌱 Crop Plan",
+    "🧑‍🌾 Expert & KVK Directory": "🧑‍🌾 KVK",
+    "📊 Analytics Dashboard": "📊 Analytics",
+}
+
+
+def goto(page):
+    """Button callback: jump to another page."""
+    st.session_state["nav_pills"] = page
+
+
 with st.sidebar:
-    st.image("https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=400&q=80", use_container_width=True)
-    st.title("🌾 Kisan Shakti")
-    st.caption("AI Multilingual Agricultural Advisory")
+    st.markdown("<div style='font-size:3rem;line-height:1'>🌾</div>", unsafe_allow_html=True)
+    st.title("Kisan Shakti")
+    st.caption("ಕಿಸಾನ್ ಶಕ್ತಿ · किसान शक्ति — AI farming help in your language")
 
     backend_ok, health_info = check_backend_health()
     if backend_ok:
@@ -164,27 +296,17 @@ with st.sidebar:
     lang_code = "en" if "English" in language_choice else ("kn" if "Kannada" in language_choice else "hi")
 
     st.markdown("---")
-    navigation = st.radio(
-        "📌 Navigation",
-        [
-            "🏠 Home Dashboard",
-            "🔬 Crop Disease Detection",
-            "💬 Agricultural AI Assistant",
-            "🏛️ Government Schemes",
-            "🌱 Smart Crop Planning",
-            "🧑‍🌾 Expert & KVK Directory",
-            "🎙️ Voice Assistance",
-            "📊 Analytics Dashboard"
-        ],
-        index=0
-    )
-
-    st.markdown("---")
     st.markdown("""
-        **Emergency Contacts:**
-        - 📞 **Tele-MANAS**: `14416` (24x7)
+        **Need help right now?**
         - 📞 **Kisan Call Centre**: `1800-180-1551`
+        - 📞 **Tele-MANAS** (24x7): `14416`
     """)
+
+# Top navigation (pills) - the rest of the app keys off `navigation`
+if st.session_state.get("nav_pills") not in NAV_ITEMS:
+    st.session_state["nav_pills"] = NAV_ITEMS[0]
+_picked = st.pills("Menu", NAV_ITEMS, key="nav_pills", format_func=lambda x: NAV_SHORT.get(x, x), label_visibility="collapsed")
+navigation = _picked or NAV_ITEMS[0]
 
 
 # ---------------------------------------------------------
@@ -267,67 +389,205 @@ def render_more_info(sources=None, details=None, warning=None):
 
 
 # ---------------------------------------------------------
+# Shared Voice UI (used by Home and the Voice page)
+# ---------------------------------------------------------
+import hashlib
+
+LANG_NAMES = {"en": "English", "kn": "Kannada (ಕನ್ನಡ)", "hi": "Hindi (हिन्दी)"}
+LANG_BUTTONS = {"auto": "🌐 Auto", "en": "English", "kn": "ಕನ್ನಡ", "hi": "हिन्दी"}
+
+SAMPLE_QUESTIONS = {
+    "en": [
+        "My tomato leaves have brown spots. What should I do?",
+        "How can I get crop insurance under PMFBY?",
+        "Which crop is best for red soil in the kharif season?",
+        "Where is my nearest KVK in Mysuru?",
+    ],
+    "kn": [
+        "ನನ್ನ ಟೊಮೆಟೊ ಎಲೆಗಳ ಮೇಲೆ ಕಂದು ಚುಕ್ಕೆಗಳಿವೆ, ಏನು ಮಾಡಬೇಕು?",
+        "ಬೆಳೆ ವಿಮೆ ಹೇಗೆ ಪಡೆಯುವುದು?",
+        "ಮುಂಗಾರಿನಲ್ಲಿ ಕೆಂಪು ಮಣ್ಣಿಗೆ ಯಾವ ಬೆಳೆ ಉತ್ತಮ?",
+        "ಮೈಸೂರಿನ ಹತ್ತಿರದ ಕೆವಿಕೆ ಎಲ್ಲಿದೆ?",
+    ],
+    "hi": [
+        "मेरे टमाटर के पत्तों पर भूरे धब्बे हैं, क्या करूँ?",
+        "फसल बीमा कैसे मिलेगा?",
+        "लाल मिट्टी में खरीफ में कौन सी फसल अच्छी है?",
+        "मेरे पास का केवीके कहाँ है?",
+    ],
+}
+
+
+def _speak(text, language):
+    """Fetches MP3 speech for the answer from the backend."""
+    try:
+        tts = requests.post(f"{BACKEND_API_BASE}/voice/speak", json={"text": text, "language": language}, timeout=60)
+        if tts.status_code == 200:
+            return tts.content
+    except requests.exceptions.RequestException:
+        pass
+    return None
+
+
+def _run_voice_query(audio_bytes, filename, language):
+    files = {"file": (filename, audio_bytes)}
+    data = {"state": "Karnataka"}
+    if language != "auto":
+        data["language"] = language
+    res = requests.post(f"{BACKEND_API_BASE}/voice/query", files=files, data=data, timeout=180)
+    if res.status_code != 200:
+        raise RuntimeError(res.json().get("detail", f"Status {res.status_code}"))
+    return res.json()
+
+
+def _ask_sample(question):
+    st.session_state["pending_text"] = question
+
+
+def render_voice_ui(prefix="voice"):
+    """Mic + upload + typed question -> transcription -> answer -> spoken reply."""
+    c1, c2 = st.columns([3, 1.4])
+    with c1:
+        listen_lang = st.segmented_control(
+            "Spoken language", list(LANG_BUTTONS), default=lang_code, key=f"{prefix}_lang",
+            format_func=lambda c: LANG_BUTTONS[c], label_visibility="collapsed",
+        ) or "auto"
+    with c2:
+        speak_aloud = st.toggle("🔊 Read answer aloud", value=True, key=f"{prefix}_speak")
+
+    tab_mic, tab_type, tab_upload = st.tabs(["🎤 Speak", "⌨️ Type", "📁 Voice note"])
+    clip, clip_name, typed_q = None, None, None
+    with tab_mic:
+        recorded = st.audio_input("Tap the mic, ask your question, tap again to stop", key=f"{prefix}_mic")
+        if recorded is not None:
+            clip, clip_name = recorded.getvalue(), "recording.wav"
+    with tab_type:
+        with st.form(f"{prefix}_typed", clear_on_submit=True, border=False):
+            tq = st.text_input("Your question", placeholder="Type in English, ಕನ್ನಡ or हिन्दी", label_visibility="collapsed")
+            if st.form_submit_button("Ask  ➜", type="primary") and tq.strip():
+                typed_q = tq.strip()
+    with tab_upload:
+        uploaded = st.file_uploader("Voice note (.wav .mp3 .m4a .ogg .webm)", type=["wav", "mp3", "m4a", "ogg", "webm"], key=f"{prefix}_up")
+        if uploaded is not None:
+            clip, clip_name = uploaded.getvalue(), uploaded.name
+
+    typed_q = st.session_state.pop("pending_text", None) or typed_q
+
+    if typed_q:
+        with st.spinner("Preparing your answer..."):
+            try:
+                res = requests.post(f"{BACKEND_API_BASE}/query", json={
+                    "query": typed_q, "language": lang_code if listen_lang == "auto" else listen_lang,
+                    "location": {"state": "Karnataka"}}, timeout=60)
+                if res.status_code == 200:
+                    st.session_state["voice_result"] = res.json()
+                    st.session_state["voice_clip_key"] = None
+                    st.session_state.pop("voice_audio", None)
+                else:
+                    st.error("Could not generate an answer. Please try again.")
+            except requests.exceptions.RequestException as e:
+                st.error(f"Cannot reach the backend: {e}")
+    elif clip is not None:
+        clip_key = hashlib.sha1(clip).hexdigest() + listen_lang
+        if st.session_state.get("voice_clip_key") != clip_key:
+            with st.spinner("Listening and preparing your answer..."):
+                try:
+                    st.session_state["voice_result"] = _run_voice_query(clip, clip_name, listen_lang)
+                    st.session_state["voice_clip_key"] = clip_key
+                    st.session_state.pop("voice_audio", None)
+                except Exception as e:
+                    st.session_state.pop("voice_result", None)
+                    st.error(f"Could not process the recording: {e}")
+
+    st.markdown('<div class="small-label" style="margin-top:6px">Try asking</div>', unsafe_allow_html=True)
+    sample_cols = st.columns(2)
+    for i, q in enumerate(SAMPLE_QUESTIONS.get(lang_code, SAMPLE_QUESTIONS["en"])):
+        sample_cols[i % 2].button(q, key=f"{prefix}_s{i}", on_click=_ask_sample, args=(q,), use_container_width=True)
+
+    result = st.session_state.get("voice_result")
+    if result:
+        heard = result.get("transcription")
+        if heard:
+            st.markdown(
+                f'<div class="heard-card"><div class="small-label">🗣️ You said · {LANG_NAMES.get(heard["language"], heard["language"])} · {heard["duration_seconds"]}s</div>{heard["text"]}</div>',
+                unsafe_allow_html=True)
+        else:
+            st.markdown(f'<div class="heard-card"><div class="small-label">🗣️ You asked</div>{result["query"]}</div>', unsafe_allow_html=True)
+
+        with st.container(border=True):
+            st.markdown(f'<div class="small-label">🌾 Kisan Shakti answers · {result["routed_module"].replace("_", " ")}</div>', unsafe_allow_html=True)
+            st.markdown(result["answer"])
+            if result.get("answer_en") and result["answer_en"] != result["answer"]:
+                with st.expander("Show the English original"):
+                    st.markdown(result["answer_en"])
+            if result.get("warning"):
+                st.warning(result["warning"])
+            if result.get("sources"):
+                st.caption("📚 " + " · ".join(str(s) for s in result["sources"]))
+
+        if speak_aloud:
+            if "voice_audio" not in st.session_state:
+                with st.spinner("Generating speech..."):
+                    st.session_state["voice_audio"] = _speak(result["answer"], result["language"])
+                autoplay = True
+            else:
+                autoplay = False
+            if st.session_state["voice_audio"]:
+                st.audio(st.session_state["voice_audio"], format="audio/mpeg", autoplay=autoplay)
+            else:
+                st.caption("🔇 Speech is unavailable right now (the spoken reply needs an internet connection).")
+
+
+# ---------------------------------------------------------
 # Module 1: Home Dashboard
 # ---------------------------------------------------------
 if navigation == "🏠 Home Dashboard":
     st.markdown("""
     <div class="hero-banner">
-        <div class="hero-title">🌾 Kisan Shakti (किसान शक्ति / ಕಿಸಾನ್ ಶಕ್ತಿ)</div>
+        <div class="hero-eyebrow">AI for Indian farmers · ಕಿಸಾನ್ ಶಕ್ತಿ · किसान शक्ति</div>
+        <div class="hero-title">Ask anything about your farm.<br>Just speak.</div>
         <div class="hero-subtitle">
-            An AI-driven multilingual agricultural intelligence platform empowering Indian farmers with 
-            deep-learning crop disease diagnosis, agronomic crop planning, government subsidies discovery, 
-            and verified institutional expert assistance.
+            Crop doctor, government schemes, crop planning and your nearest KVK expert,
+            in Kannada, Hindi or English. Speak your question and listen to the answer.
         </div>
+        <div class="hero-chips"><span>🎙️ Voice in &amp; out</span><span>ಕನ್ನಡ</span><span>हिन्दी</span><span>English</span><span>✅ Free</span></div>
     </div>
     """, unsafe_allow_html=True)
 
+    with st.container(border=True):
+        st.markdown("### 🎤 Tap the mic and ask")
+        st.caption("Say it the way you would tell a neighbour. Kisan Shakti listens, understands and answers in your language.")
+        render_voice_ui("home")
+
+    st.markdown("#### What can I help you with?")
+    tiles = [
+        ("🔬", "Crop Doctor", "Photo of a sick leaf → disease, treatment and confidence.", "🔬 Crop Disease Detection"),
+        ("💬", "Ask the AI", "Chat on pests, fertiliser, irrigation, weather and more.", "💬 Agricultural AI Assistant"),
+        ("🏛️", "Schemes & Subsidies", "PM-KISAN, PMFBY crop insurance, Kisan Credit Card.", "🏛️ Government Schemes"),
+        ("🌱", "Crop Planning", "Best crops for your soil, season, water and land size.", "🌱 Smart Crop Planning"),
+        ("🧑‍🌾", "KVK Experts", "Verified Krishi Vigyan Kendras and officers near you.", "🧑‍🌾 Expert & KVK Directory"),
+        ("🎙️", "Voice Assistant", "Full-screen voice mode with voice notes.", "🎙️ Voice Assistance"),
+    ]
+    for row in range(0, len(tiles), 3):
+        cols = st.columns(3)
+        for col, (ic, title, desc, target) in zip(cols, tiles[row:row + 3]):
+            with col:
+                st.markdown(f'<div class="tile"><div class="ic">{ic}</div><h4>{title}</h4><p>{desc}</p></div>', unsafe_allow_html=True)
+                st.button(f"Open {title}", key=f"tile_{title}", on_click=goto, args=(target,), use_container_width=True)
+
+    st.markdown("""
+    <div class="stat-strip">
+        <div class="stat"><b>17</b><span>CROP DISEASES</span></div>
+        <div class="stat"><b>3</b><span>LANGUAGES</span></div>
+        <div class="stat"><b>7</b><span>GOVT SCHEMES</span></div>
+        <div class="stat"><b>6</b><span>VERIFIED KVKs</span></div>
+    </div>
+    <div class="help-card">
+        🛡️ <b>You are not alone.</b> If farming stress feels heavy, call <b>Tele-MANAS 14416</b> (free, 24×7)
+        or the <b>Kisan Call Centre 1800-180-1551</b>.
+    </div>
+    """, unsafe_allow_html=True)
     render_disclaimer()
-
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.markdown("""
-        <div class="agri-card">
-            <h3>🔬 Disease Diagnosis</h3>
-            <p>Upload leaf photographs to identify 17 common diseases across Tomato, Potato, and Maize using MobileNetV3 deep learning.</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with col2:
-        st.markdown("""
-        <div class="agri-card">
-            <h3>🌱 Crop Planning</h3>
-            <p>Receive rule-grounded agronomic crop choices factoring soil type, seasonal calendars, and local water availability.</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with col3:
-        st.markdown("""
-        <div class="agri-card">
-            <h3>🏛️ Subsidies & Schemes</h3>
-            <p>Explore verified central and state welfare programs like PM-KISAN, PMFBY crop insurance, and Kisan Credit Card.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    col4, col5, col6 = st.columns(3)
-    with col4:
-        st.markdown("""
-        <div class="agri-card">
-            <h3>🧑‍🌾 Verified KVK Directory</h3>
-            <p>Access location-indexed official contacts and physical addresses for Krishi Vigyan Kendras across India.</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with col5:
-        st.markdown("""
-        <div class="agri-card">
-            <h3>🌐 Multilingual AI Chat</h3>
-            <p>Ask farming questions in English, Kannada, or Hindi with grounded retrieval from ICAR manuals and package of practices.</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with col6:
-        st.markdown("""
-        <div class="agri-card">
-            <h3>🛡️ Farmer Crisis Guard</h3>
-            <p>Sensitive detection of agricultural distress linking directly to verified national helplines including Tele-MANAS (14416).</p>
-        </div>
-        """, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------
@@ -446,7 +706,13 @@ elif navigation == "💬 Agricultural AI Assistant":
                 st.caption("More information is temporarily unavailable.")
 
     # Chat Input
-    user_input = st.chat_input("Type your farming question (English, Kannada, or Hindi)...")
+    if len(st.session_state.chat_history) <= 1:
+        st.markdown('<div class="small-label">Try asking</div>', unsafe_allow_html=True)
+        _chip_cols = st.columns(2)
+        for _i, _q in enumerate(SAMPLE_QUESTIONS.get(lang_code, SAMPLE_QUESTIONS["en"])):
+            _chip_cols[_i % 2].button(_q, key=f"chat_chip_{_i}", on_click=lambda q=_q: st.session_state.update(chat_pending=q), use_container_width=True)
+
+    user_input = st.chat_input("Type your farming question (English, Kannada, or Hindi)...") or st.session_state.pop("chat_pending", None)
     if user_input:
         st.session_state.chat_history.append({"role": "user", "content": user_input})
         response_sources = []
@@ -684,115 +950,11 @@ elif navigation == "🧑‍🌾 Expert & KVK Directory":
 # Module 7: Voice Assistance
 # ---------------------------------------------------------
 elif navigation == "🎙️ Voice Assistance":
-    import hashlib
-
-    st.title("🎙️ Multilingual Voice Assistance")
-    st.markdown("Speak your question in English, Kannada or Hindi. Kisan Shakti listens, answers in the same language, and reads the answer aloud.")
+    st.title("🎙️ Voice Assistant")
+    st.markdown("Speak in English, Kannada or Hindi. Kisan Shakti listens, answers in the same language and reads the answer aloud.")
+    with st.container(border=True):
+        render_voice_ui("page")
     render_disclaimer()
-
-    LANG_NAMES = {"en": "English", "kn": "Kannada (ಕನ್ನಡ)", "hi": "Hindi (हिन्दी)"}
-
-    def speak(text, language):
-        """Fetches MP3 speech for the answer from the backend."""
-        try:
-            tts = requests.post(f"{BACKEND_API_BASE}/voice/speak", json={"text": text, "language": language}, timeout=60)
-            if tts.status_code == 200:
-                return tts.content
-        except requests.exceptions.RequestException:
-            pass
-        return None
-
-    def run_voice_query(audio_bytes, filename, language):
-        files = {"file": (filename, audio_bytes)}
-        data = {"state": "Karnataka"}
-        if language != "auto":
-            data["language"] = language
-        res = requests.post(f"{BACKEND_API_BASE}/voice/query", files=files, data=data, timeout=180)
-        if res.status_code != 200:
-            raise RuntimeError(res.json().get("detail", f"Status {res.status_code}"))
-        return res.json()
-
-    col_cfg1, col_cfg2 = st.columns([1, 1])
-    with col_cfg1:
-        listen_lang = st.selectbox(
-            "Spoken language",
-            ["auto", "en", "kn", "hi"],
-            index=["auto", "en", "kn", "hi"].index(lang_code),
-            format_func=lambda c: "Auto-detect" if c == "auto" else LANG_NAMES[c],
-        )
-    with col_cfg2:
-        speak_aloud = st.toggle("🔊 Read the answer aloud", value=True)
-
-    tab_mic, tab_upload, tab_type = st.tabs(["🎤 Record", "📁 Upload a voice note", "⌨️ Type instead"])
-    clip, clip_name = None, None
-    with tab_mic:
-        recorded = st.audio_input("Tap the mic, ask your question, then tap again to stop")
-        if recorded is not None:
-            clip, clip_name = recorded.getvalue(), "recording.wav"
-    with tab_upload:
-        uploaded = st.file_uploader("Voice note (.wav, .mp3, .m4a, .ogg, .webm)", type=["wav", "mp3", "m4a", "ogg", "webm"])
-        if uploaded is not None and clip is None:
-            clip, clip_name = uploaded.getvalue(), uploaded.name
-    with tab_type:
-        typed = st.text_input("Type your question and hear the answer")
-        ask_typed = st.button("Ask", disabled=not typed.strip())
-
-    # Each clip is processed once; Streamlit reruns reuse the stored result.
-    if clip is not None:
-        clip_key = hashlib.sha1(clip).hexdigest() + listen_lang
-        if st.session_state.get("voice_clip_key") != clip_key:
-            with st.spinner("Listening and preparing your answer..."):
-                try:
-                    st.session_state["voice_result"] = run_voice_query(clip, clip_name, listen_lang)
-                    st.session_state["voice_clip_key"] = clip_key
-                    st.session_state.pop("voice_audio", None)
-                except Exception as e:
-                    st.session_state.pop("voice_result", None)
-                    st.error(f"Could not process the recording: {e}")
-    elif ask_typed:
-        with st.spinner("Preparing your answer..."):
-            res = requests.post(f"{BACKEND_API_BASE}/query", json={
-                "query": typed, "language": lang_code if listen_lang == "auto" else listen_lang,
-                "location": {"state": "Karnataka"}}, timeout=60)
-            if res.status_code == 200:
-                st.session_state["voice_result"] = res.json()
-                st.session_state["voice_clip_key"] = None
-                st.session_state.pop("voice_audio", None)
-            else:
-                st.error("Error generating answer.")
-
-    result = st.session_state.get("voice_result")
-    if result:
-        st.markdown("---")
-        heard = result.get("transcription")
-        if heard:
-            st.markdown(f"#### 🗣️ You said ({LANG_NAMES.get(heard['language'], heard['language'])}, {heard['duration_seconds']}s)")
-            st.info(heard["text"])
-        else:
-            st.markdown("#### 🗣️ You asked")
-            st.info(result["query"])
-
-        st.markdown(f"#### 🌾 Answer · routed to `{result['routed_module']}`")
-        st.markdown(result["answer"])
-        if result.get("answer_en") and result["answer_en"] != result["answer"]:
-            with st.expander("Show the English original"):
-                st.markdown(result["answer_en"])
-        if result.get("warning"):
-            st.warning(result["warning"])
-        if result.get("sources"):
-            st.caption(f"📚 **Sources:** {', '.join(result['sources'])}")
-
-        if speak_aloud:
-            if "voice_audio" not in st.session_state:
-                with st.spinner("Generating speech..."):
-                    st.session_state["voice_audio"] = speak(result["answer"], result["language"])
-                autoplay = True
-            else:
-                autoplay = False
-            if st.session_state["voice_audio"]:
-                st.audio(st.session_state["voice_audio"], format="audio/mpeg", autoplay=autoplay)
-            else:
-                st.caption("🔇 Speech is unavailable right now (needs an internet connection).")
 
 
 # ---------------------------------------------------------
