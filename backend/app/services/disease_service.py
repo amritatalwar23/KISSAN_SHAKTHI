@@ -19,6 +19,8 @@ from backend.app.core.config import settings, BASE_DIR
 from backend.app.core.logging import logger
 from backend.app.database.db import log_disease_prediction
 
+LEGACY_17_CROPS = {"Corn (Maize)", "Potato", "Tomato"}
+
 
 class DiseaseService:
     def __init__(self):
@@ -29,6 +31,8 @@ class DiseaseService:
         self.classes: List[Dict[str, Any]] = []
         self.raw_to_info: Dict[str, Dict[str, Any]] = {}
         self.id_to_info: Dict[int, Dict[str, Any]] = {}
+        self.active_id_to_info: Dict[int, Dict[str, Any]] = {}
+        self.num_classes: int = 27
         self.model: Optional[nn.Module] = None
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.is_model_trained = False
@@ -39,7 +43,7 @@ class DiseaseService:
         self._load_or_init_model()
 
     def _load_class_mapping(self):
-        """Loads the 17-class PlantVillage mapping for Tomato, Potato, and Corn."""
+        """Loads the PlantVillage class mapping (Tomato, Potato, Corn, Apple, Pepper, Grape)."""
         if self.class_map_path.exists():
             try:
                 with open(self.class_map_path, "r", encoding="utf-8") as f:
@@ -47,7 +51,10 @@ class DiseaseService:
                     self.classes = data.get("classes", [])
                     for item in self.classes:
                         self.raw_to_info[item["raw_class"]] = item
+                        self.raw_to_info[item["raw_class"].lower()] = item
                         self.id_to_info[item["id"]] = item
+                self.active_id_to_info = dict(self.id_to_info)
+                self.num_classes = len(self.classes) if self.classes else 27
                 logger.info(f"Loaded {len(self.classes)} disease classes successfully.")
             except Exception as e:
                 logger.error(f"Error loading disease class mapping: {e}")
@@ -74,30 +81,79 @@ class DiseaseService:
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])
 
+    def _build_active_mapping(self, num_classes: int, class_names: Optional[List[str]] = None):
+        """Aligns model output indices with class_mapping.json metadata."""
+        if class_names:
+            mapped: Dict[int, Dict[str, Any]] = {}
+            for idx, raw_name in enumerate(class_names):
+                info = self.raw_to_info.get(raw_name) or self.raw_to_info.get(raw_name.lower())
+                if info:
+                    mapped[idx] = info
+                else:
+                    parts = raw_name.split("___")
+                    crop_guess = parts[0].replace("_", " ") if parts else "Unknown"
+                    disease_guess = parts[1].replace("_", " ") if len(parts) > 1 else raw_name
+                    mapped[idx] = {
+                        "id": idx,
+                        "raw_class": raw_name,
+                        "crop": crop_guess,
+                        "disease": disease_guess,
+                        "is_healthy": "healthy" in raw_name.lower(),
+                        "advisory": "Consult your local Krishi Vigyan Kendra (KVK) for crop-specific treatment.",
+                        "source": "PlantVillage / ICAR Extension Advisory",
+                    }
+            self.active_id_to_info = mapped
+            return
+
+        if num_classes == len(self.classes):
+            self.active_id_to_info = dict(self.id_to_info)
+        elif num_classes == 17:
+            # Backwards compatibility for legacy 17-class checkpoint (Corn, Potato, Tomato)
+            legacy_items = [c for c in self.classes if c.get("crop") in LEGACY_17_CROPS]
+            legacy_items.sort(key=lambda x: x["raw_class"])
+            self.active_id_to_info = {idx: item for idx, item in enumerate(legacy_items)}
+        else:
+            self.active_id_to_info = dict(self.id_to_info)
+
     def _load_or_init_model(self):
-        """Loads trained weights if available, or initializes MobileNetV3 architecture."""
-        num_classes = len(self.classes) if self.classes else 17
+        """Loads trained weights if available, adapting automatically to checkpoint class count."""
+        num_classes = len(self.classes) if self.classes else 27
         try:
-            # Initialize MobileNetV3 Small architecture
-            self.model = models.mobilenet_v3_small(weights=None)
-            in_features = self.model.classifier[3].in_features
-            self.model.classifier[3] = nn.Linear(in_features, num_classes)
+            state_dict = None
+            checkpoint_class_names = None
 
             if self.model_path.exists():
                 logger.info(f"Loading trained weights from {self.model_path}")
                 checkpoint = torch.load(self.model_path, map_location=self.device)
                 if isinstance(checkpoint, dict) and "state_dict" in checkpoint:
-                    self.model.load_state_dict(checkpoint["state_dict"])
+                    state_dict = checkpoint["state_dict"]
+                    checkpoint_class_names = checkpoint.get("class_names")
                 elif isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
-                    self.model.load_state_dict(checkpoint["model_state_dict"])
+                    state_dict = checkpoint["model_state_dict"]
+                    checkpoint_class_names = checkpoint.get("class_names")
                 else:
-                    self.model.load_state_dict(checkpoint)
+                    state_dict = checkpoint
+
+                if state_dict and "classifier.3.bias" in state_dict:
+                    num_classes = int(state_dict["classifier.3.bias"].shape[0])
+                elif checkpoint_class_names:
+                    num_classes = len(checkpoint_class_names)
+
+            self.num_classes = num_classes
+            self.model = models.mobilenet_v3_small(weights=None)
+            in_features = self.model.classifier[3].in_features
+            self.model.classifier[3] = nn.Linear(in_features, num_classes)
+
+            if state_dict is not None:
+                self.model.load_state_dict(state_dict)
+                self._build_active_mapping(num_classes, checkpoint_class_names)
                 self.is_model_trained = True
-                logger.info("Trained model checkpoint loaded successfully.")
+                logger.info(f"Trained model checkpoint loaded successfully ({num_classes} classes).")
             else:
+                self._build_active_mapping(num_classes)
                 logger.warning(
                     f"No trained weights at {self.model_path}. "
-                    "Operating with initialized architecture. (Train model in Phase 6)."
+                    "Operating with initialized architecture. (Train model in Colab)."
                 )
                 self.is_model_trained = False
 
@@ -109,7 +165,6 @@ class DiseaseService:
 
     def validate_image_bytes(self, image_bytes: bytes, filename: str = "upload.jpg") -> Tuple[bool, Optional[str], Optional[Image.Image]]:
         """Strict validation of image upload: file size, format, dimension, and integrity."""
-        # 1. Size check
         if not image_bytes or len(image_bytes) == 0:
             return False, "Uploaded image file is empty (0 bytes).", None
 
@@ -117,20 +172,17 @@ class DiseaseService:
         if len(image_bytes) > max_bytes:
             return False, f"File size ({len(image_bytes) / (1024*1024):.2f}MB) exceeds maximum limit of {settings.MAX_UPLOAD_SIZE_MB}MB.", None
 
-        # 2. Format & Integrity check
         try:
             img = Image.open(io.BytesIO(image_bytes))
-            img.verify()  # Verifies file integrity
+            img.verify()
             img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
         except (UnidentifiedImageError, OSError, Exception) as e:
             return False, f"Invalid or corrupted image format. Please upload a valid JPG, PNG, or WEBP image: {str(e)}", None
 
-        # 3. Minimum dimension check
         width, height = img.size
         if width < 32 or height < 32:
             return False, f"Image resolution ({width}x{height}) is too small for accurate agricultural diagnosis (minimum 32x32 required).", None
 
-        # 4. Out-of-distribution heuristic check (ensure image is not solid color/blank)
         img_np = np.array(img)
         std_dev = np.std(img_np)
         if std_dev < 8.0:
@@ -154,7 +206,6 @@ class DiseaseService:
                 "warning": error_msg or "Image validation failed."
             }
 
-        # Preprocessing
         try:
             tensor = self.transform(img).unsqueeze(0).to(self.device)
         except Exception as e:
@@ -171,22 +222,23 @@ class DiseaseService:
                 "warning": str(e)
             }
 
-        # Model Inference
         top_alternatives = []
         try:
             with torch.no_grad():
                 logits = self.model(tensor)
                 probabilities = torch.softmax(logits, dim=1).squeeze(0)
 
-                # Optional Crop-Specific Filtering (e.g., farmer selects "Tomato")
                 target_ids = None
                 if crop_hint and crop_hint.lower() not in ("auto", "all", "auto-detect", "none"):
-                    matched_ids = [c["id"] for c in self.classes if crop_hint.lower() in c.get("crop", "").lower()]
+                    hint_clean = crop_hint.split("(")[0].strip().lower()
+                    matched_ids = [
+                        idx for idx, info in self.active_id_to_info.items()
+                        if hint_clean in info.get("crop", "").lower()
+                    ]
                     if matched_ids:
                         target_ids = matched_ids
 
                 if target_ids:
-                    # Re-normalize probabilities over the farmer's designated crop
                     sub_probs = probabilities[target_ids]
                     sub_probs_norm = sub_probs / (sub_probs.sum() + 1e-8)
                     k_val = min(3, len(target_ids))
@@ -197,7 +249,7 @@ class DiseaseService:
 
                     for p, idx in zip(top_k_probs[1:], top_k_indices[1:]):
                         alt_id = target_ids[idx.item()]
-                        alt_info = self.id_to_info.get(alt_id, {"raw_class": f"Class_{alt_id}", "crop": "Unknown", "disease": "Unknown"})
+                        alt_info = self.active_id_to_info.get(alt_id, {"raw_class": f"Class_{alt_id}", "crop": "Unknown", "disease": "Unknown"})
                         top_alternatives.append({
                             "label": alt_info.get("raw_class", ""),
                             "crop": alt_info.get("crop", "Unknown"),
@@ -205,14 +257,14 @@ class DiseaseService:
                             "confidence": round(float(p.item()), 4)
                         })
                 else:
-                    # Standard Auto-detection across all 17 classes
-                    top_k_probs, top_k_indices = torch.topk(probabilities, k=min(3, len(self.classes)))
+                    k_val = min(3, len(self.active_id_to_info) or self.num_classes)
+                    top_k_probs, top_k_indices = torch.topk(probabilities, k=k_val)
                     top_class_id = int(top_k_indices[0].item())
                     top_prob = float(top_k_probs[0].item())
 
                     for p, idx in zip(top_k_probs[1:], top_k_indices[1:]):
                         alt_id = int(idx.item())
-                        alt_info = self.id_to_info.get(alt_id, {"raw_class": f"Class_{alt_id}", "crop": "Unknown", "disease": "Unknown"})
+                        alt_info = self.active_id_to_info.get(alt_id, {"raw_class": f"Class_{alt_id}", "crop": "Unknown", "disease": "Unknown"})
                         top_alternatives.append({
                             "label": alt_info.get("raw_class", ""),
                             "crop": alt_info.get("crop", "Unknown"),
@@ -233,9 +285,9 @@ class DiseaseService:
                 "warning": str(e)
             }
 
-        matched_info = self.id_to_info.get(top_class_id, {
-            "crop": "Corn (Maize)",
-            "disease": "Suspected Foliar Spot",
+        matched_info = self.active_id_to_info.get(top_class_id, {
+            "crop": "Unknown",
+            "disease": "Suspected Foliar Condition",
             "is_healthy": False,
             "advisory": "Scout the field for lesion progression and consult local KVK.",
             "source": "ICAR Extension Advisory"
@@ -247,7 +299,6 @@ class DiseaseService:
         advisory = matched_info.get("advisory", "Consult an agricultural extension specialist.")
         source = matched_info.get("source", "ICAR Extension Services")
 
-        # Uncertainty Handling
         status = "confident"
         warning = None
 
@@ -266,7 +317,6 @@ class DiseaseService:
                 "Please verify the symptoms with an agricultural extension officer or Krishi Vigyan Kendra."
             )
 
-        # Log prediction to DB for analytics
         log_disease_prediction(
             crop_name=crop_name,
             disease_name=disease_name,

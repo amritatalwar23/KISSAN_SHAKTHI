@@ -577,7 +577,7 @@ if navigation == "🏠 Home Dashboard":
 
     st.markdown("""
     <div class="stat-strip">
-        <div class="stat"><b>17</b><span>CROP DISEASES</span></div>
+        <div class="stat"><b>27</b><span>CROP DISEASES</span></div>
         <div class="stat"><b>3</b><span>LANGUAGES</span></div>
         <div class="stat"><b>7</b><span>GOVT SCHEMES</span></div>
         <div class="stat"><b>6</b><span>VERIFIED KVKs</span></div>
@@ -589,13 +589,12 @@ if navigation == "🏠 Home Dashboard":
     """, unsafe_allow_html=True)
     render_disclaimer()
 
-
 # ---------------------------------------------------------
 # Module 2: Crop Disease Detection
 # ---------------------------------------------------------
 elif navigation == "🔬 Crop Disease Detection":
     st.title("🔬 Crop Disease Identification")
-    st.markdown("Upload a close-up photograph of an affected crop leaf (Tomato, Potato, or Maize) for deep-learning assessment.")
+    st.markdown("Upload a close-up photograph of an affected crop leaf (Apple, Corn/Maize, Grape, Bell Pepper, Potato, or Tomato) for deep-learning assessment.")
     render_disclaimer()
 
     col_upload, col_result = st.columns([1, 1])
@@ -604,7 +603,7 @@ elif navigation == "🔬 Crop Disease Detection":
         st.markdown("### 📤 Upload Leaf Photo")
         crop_selection = st.selectbox(
             "🌱 Crop Type",
-            ["Auto-detect", "Tomato", "Potato", "Corn (Maize)"],
+            ["Auto-detect", "Apple", "Corn (Maize)", "Grape", "Pepper (Bell)", "Potato", "Tomato"],
             help="Select the crop if you already know it, or leave as Auto-detect."
         )
         uploaded_file = st.file_uploader(
@@ -973,8 +972,8 @@ elif navigation == "📊 Analytics Dashboard":
             col_m1, col_m2, col_m3, col_m4 = st.columns(4)
             total_pred = stats.get("total_predictions", 0)
             col_m1.metric("Total Disease Scans", total_pred)
-            col_m2.metric("Active Crops", len(stats.get("by_crop", {})) or 3)
-            col_m3.metric("Supported Classes", 17)
+            col_m2.metric("Active Crops", len(stats.get("by_crop", {})) or 6)
+            col_m3.metric("Supported Classes", 27)
             col_m4.metric("KVKs Indexed", 6)
 
             st.markdown("---")

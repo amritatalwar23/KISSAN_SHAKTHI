@@ -5,6 +5,7 @@ download), answer translation into the farmer's language, and text-to-speech
 with gTTS. Translation and TTS need internet; both degrade gracefully.
 """
 
+import importlib.util
 import io
 import os
 import re
@@ -15,9 +16,9 @@ from typing import Dict, Any, Optional
 from backend.app.core.logging import logger
 from backend.app.services.multilingual_service import multilingual_service
 
-WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "large-v3-turbo")  # Hindi / Kannada
-FAST_MODEL_SIZE = "small"  # English and language detection
-WHISPER_THREADS = int(os.getenv("WHISPER_THREADS", "8"))
+WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "small")  # Default 'small' for CPU friendliness; override via env
+FAST_MODEL_SIZE = os.getenv("WHISPER_FAST_MODEL_SIZE", "small")
+WHISPER_THREADS = int(os.getenv("WHISPER_THREADS", "4"))
 SUPPORTED_LANGS = ["en", "kn", "hi"]
 MAX_TRANSLATE_CHARS = int(os.getenv("MAX_TRANSLATE_CHARS", "900"))
 NLLB_MODEL = os.getenv("NLLB_MODEL", "JustFrederik/nllb-200-distilled-600M-ct2-int8")
@@ -32,8 +33,14 @@ class VoiceService:
         self._cache = {}
         self._lock = threading.Lock()
 
+    @property
+    def is_stt_available(self) -> bool:
+        return importlib.util.find_spec("faster_whisper") is not None
+
     def _get_model(self, size: Optional[str] = None):
-        """Loads a Whisper model once and keeps it; 'small' is fast, the large model is accurate for Indic speech."""
+        """Loads a Whisper model once and keeps it; 'small' is fast on CPU."""
+        if not self.is_stt_available:
+            raise ImportError("faster-whisper is not installed. Run: pip install faster-whisper")
         size = size or WHISPER_MODEL_SIZE
         if size not in self._models:
             with self._lock:
@@ -44,13 +51,20 @@ class VoiceService:
         return self._models[size]
 
     def warm_up(self):
-        """Loads the offline translation model in the background so the first farmer request is not slow."""
+        """Optionally warms up the local speech model without forcing multi-GB downloads on startup."""
+        if not self.is_stt_available:
+            logger.info("Voice warm-up skipped: 'faster-whisper' is not installed.")
+            return
+        if os.getenv("VOICE_WARMUP", "false").lower() not in ("1", "true", "yes"):
+            logger.info("Voice models will load lazily on first voice request (set VOICE_WARMUP=true to preload).")
+            return
+
         def _load():
             try:
                 self._get_model(FAST_MODEL_SIZE)
-                self._get_model()
-                self._translate_offline("Ready.", "hi")
-                logger.info("Speech and translation models warmed up.")
+                if WHISPER_MODEL_SIZE != FAST_MODEL_SIZE:
+                    self._get_model(WHISPER_MODEL_SIZE)
+                logger.info("Speech models warmed up.")
             except Exception as e:
                 logger.warning(f"Model warm-up failed: {e}")
         threading.Thread(target=_load, daemon=True).start()
@@ -163,7 +177,7 @@ class VoiceService:
         """Returns MP3 bytes of the text spoken in the given language."""
         from gtts import gTTS
         lang = language if language in SUPPORTED_LANGS else "en"
-        spoken = _clean_for_speech(text)[:3000]
+        spoken = _clean_for_speech(text)[:3000] or "Response ready."
         buf = io.BytesIO()
         gTTS(text=spoken, lang=lang).write_to_fp(buf)
         return buf.getvalue()
@@ -171,7 +185,8 @@ class VoiceService:
 
 # Domain vocabulary nudges Whisper toward farming terms.
 _PROMPTS = {
-    "en": "Farmer question about tomato, potato, maize, ragi, blight, leaf spot, pest, PM-KISAN, KVK.",
+    "en": "Farmer question about tomato, potato, maize, ragi, apple, grape, pepper, blight, leaf spot, pest, PM-KISAN, KVK.",
+    "kn": "ರೈತರ ಪ್ರಶ್ನೆ: ಟೊಮೆಟೊ, ಆಲೂಗಡ್ಡೆ, ಮೆಕ್ಕೆಜೋಳ, ರಾಗಿ, ರೋಗ, ಕೀಟ, ಗೊಬ್ಬರ, ಸರ್ಕಾರಿ ಯೋಜನೆ, ಕೆವಿಕೆ.",
     "hi": "किसान का प्रश्न: टमाटर, आलू, मक्का, फसल, रोग, कीट, खाद, योजना।",
 }
 

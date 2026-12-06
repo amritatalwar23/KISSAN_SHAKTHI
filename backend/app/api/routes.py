@@ -231,6 +231,9 @@ async def transcribe_voice(file: UploadFile = File(...), language: Optional[str]
     audio = await _read_audio(file)
     try:
         return await run_in_threadpool(voice_service.transcribe, audio, language)
+    except ImportError as e:
+        logger.error(f"Missing dependency in /voice/transcribe: {e}")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
     except Exception as e:
         logger.error(f"Error in /voice/transcribe endpoint: {e}")
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"Could not decode audio: {e}")
@@ -256,6 +259,9 @@ async def voice_query(
     audio = await _read_audio(file)
     try:
         heard = await run_in_threadpool(voice_service.transcribe, audio, language)
+    except ImportError as e:
+        logger.error(f"Missing dependency in /voice/query: {e}")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
     except Exception as e:
         logger.error(f"Error in /voice/query transcription: {e}")
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"Could not decode audio: {e}")
